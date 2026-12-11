@@ -1,0 +1,32 @@
+
+services:
+  db:
+    image: postgres:16
+    container_name: bolna_postgres
+    environment:
+      POSTGRES_USER: bolna_user
+      POSTGRES_PASSWORD: bolna_dev_123
+      POSTGRES_DB: bolna_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bolna_user -d bolna_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: bolna_api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://bolna_user:bolna_dev_123@db:5432/bolna_db
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
